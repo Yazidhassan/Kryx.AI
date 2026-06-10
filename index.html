@@ -1,0 +1,1085 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kryx — Multi-Model AI Chat</title>
+<script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;1,9..144,500&family=Fragment+Mono:ital@0;1&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/highlight.js@11.9.0/styles/github-dark.min.css">
+<script src="https://cdn.jsdelivr.net/npm/highlight.js@11.9.0/lib/common.min.js"></script>
+<style>
+  :root{--bg:#14100f;--text:#ede7e3;--amber:#ff9d42}
+  *{box-sizing:border-box}
+  html,body{font-family:'Inter',ui-sans-serif,system-ui,-apple-system,sans-serif;margin:0;padding:0}
+  .display{font-family:'Fraunces',Georgia,serif}
+  .mono{font-family:'Fragment Mono',ui-monospace,monospace}
+  body{background:#14100f;color:var(--text);overflow:hidden}
+  .mesh-bg{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.95;background:radial-gradient(1200px 800px at 85% -10%,rgba(255,145,66,.10),transparent 60%),radial-gradient(900px 700px at -10% 100%,rgba(255,102,82,.07),transparent 55%),radial-gradient(800px 600px at 15% 15%,rgba(255,190,120,.045),transparent 60%),#14100f}
+  .mesh-bg::after{content:"";position:absolute;inset:0;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='1'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E");mix-blend-mode:overlay}
+  .glass-panel{background:rgba(28,24,22,.72);border:1px solid rgba(255,255,255,.07);backdrop-filter:blur(18px) saturate(1.15)}
+  .hairline{border-color:rgba(255,255,255,.09)}
+  .scroll-thin::-webkit-scrollbar{width:6px}
+  .scroll-thin::-webkit-scrollbar-thumb{background:rgba(255,255,255,.14);border-radius:99px}
+  @keyframes riseIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+  .rise-in{animation:riseIn .45s cubic-bezier(.2,.8,.2,1) both}
+  @keyframes dotPulse{0%,80%,100%{opacity:.35;transform:scale(.85)}40%{opacity:1;transform:scale(1)}}
+  .dot{animation:dotPulse 1.25s infinite}.dot:nth-child(2){animation-delay:.18s}.dot:nth-child(3){animation-delay:.36s}
+  .composer-wrap:focus-within{box-shadow:0 0 0 1px rgba(255,157,66,.28),0 10px 40px rgba(0,0,0,.4),0 0 44px rgba(255,145,66,.07)}
+  .prose-kryx{color:#ddd4cc;line-height:1.72}
+  .prose-kryx p{margin:.85em 0}
+  .prose-kryx h1,.prose-kryx h2,.prose-kryx h3{font-family:'Fraunces',Georgia,serif;color:#f4ebe4;font-weight:600}
+  .prose-kryx h3{font-size:1.08rem;margin-top:1.4em;margin-bottom:.4em}
+  .prose-kryx a{color:#ffc38a;text-decoration:underline;text-underline-offset:3px}
+  .prose-kryx code:not(pre code){background:rgba(255,255,255,.07);padding:.15em .45em;border-radius:.4em;font-size:.84em;font-family:'Fragment Mono',monospace}
+  .prose-kryx pre{background:#181311!important;border:1px solid rgba(255,255,255,.08);border-radius:14px;padding:14px 16px;overflow:auto;position:relative}
+  .prose-kryx pre code{background:transparent;font-family:'Fragment Mono',monospace;font-size:13px}
+  .prose-kryx ul{list-style:disc;padding-left:1.35em}
+  .prose-kryx ol{list-style:decimal;padding-left:1.35em}
+  .prose-kryx li{margin:.28em 0}
+  .prose-kryx blockquote{border-left:2px solid rgba(255,157,66,.5);padding-left:1em;color:#c5b9b0;font-style:italic}
+  @keyframes shimmerMove{from{background-position:-300px 0}to{background-position:300px 0}}
+  .shimmer-text{background:linear-gradient(90deg,#bca99a 0%,#f2e5d8 30%,#ffbd84 50%,#f2e5d8 70%,#bca99a 100%);background-size:300px 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shimmerMove 3.2s linear infinite}
+  .artifact-card{background:linear-gradient(180deg,rgba(255,255,255,.032),rgba(255,255,255,.015));border:1px solid rgba(255,255,255,.09)}
+  input[type=range]{accent-color:#ff9d42}
+  input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+  @keyframes agentPulse{0%,100%{box-shadow:0 0 0 0 rgba(168,85,247,.4)}50%{box-shadow:0 0 16px 4px rgba(168,85,247,.15)}}
+  .agent-glow{animation:agentPulse 2s ease-in-out infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}.spin{animation:spin 1s linear infinite}
+  .preview-frame{border:1px solid rgba(255,255,255,.12);border-radius:12px;overflow:hidden;background:#fff}
+  .tab-active{background:rgba(255,255,255,.1);color:#f1e8e0}
+  .model-badge{font-size:10px;padding:1px 6px;border-radius:9999px;font-weight:600;letter-spacing:.02em}
+  .badge-haiku{background:rgba(16,185,129,.15);color:#6ee7b7}
+  .badge-owl{background:rgba(168,85,247,.15);color:#c4b5fd}
+  .badge-nex{background:rgba(244,63,94,.15);color:#fda4af}
+  .badge-nemo{background:rgba(163,230,53,.15);color:#bef264}
+  .badge-oss{background:rgba(56,189,248,.15);color:#7dd3fc}
+  .badge-agent{background:linear-gradient(135deg,rgba(16,185,129,.15),rgba(168,85,247,.15));color:#e0d4fc}
+</style>
+</head>
+<body class="h-screen w-screen antialiased">
+<div class="mesh-bg"></div>
+<div class="relative z-10 h-screen w-screen flex">
+
+<!-- Sidebar -->
+<aside id="sidebar" class="w-[300px] shrink-0 hidden lg:flex flex-col border-r hairline bg-[#161312]/80 backdrop-blur-2xl">
+  <div class="px-5 pt-5 pb-4 flex items-center justify-between">
+    <div class="flex items-center gap-2.5">
+      <div class="w-8 h-8 rounded-[11px] bg-[#f5eee7] text-[#151210] flex items-center justify-center font-[600] text-[15px] display">K</div>
+      <div>
+        <div class="text-[15.5px] font-[600] tracking-tight text-[#f1e8e0]">Kryx</div>
+        <div class="text-[11px] text-zinc-400 -mt-0.5 mono">v3.0 • Multi-Model</div>
+      </div>
+    </div>
+    <button id="newChatBtn" class="p-1.5 rounded-lg hover:bg-white/5 text-zinc-400 hover:text-zinc-100 transition" title="New chat (Ctrl+K)">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 5v14M5 12h14"/></svg>
+    </button>
+  </div>
+  <div class="px-4 pb-3">
+    <div class="relative">
+      <svg class="absolute left-3 top-1/2 -translate-y-1/2 text-zinc-500" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+      <input id="chatSearch" placeholder="Search threads" class="w-full bg-[#1d1917] border border-white/[0.08] rounded-full pl-9 pr-3 py-2 text-[13px] text-zinc-200 placeholder-zinc-500 outline-none focus:border-[#ff9d42]/40 transition"/>
+    </div>
+  </div>
+  <div id="threadList" class="flex-1 overflow-y-auto scroll-thin px-3 pb-4 space-y-1 text-[13.5px]"></div>
+  <div class="border-t hairline px-4 py-3 text-[12.5px] text-zinc-400">
+    <div class="flex items-center gap-3">
+      <button id="openSettingsBtn" class="flex items-center gap-1.5 hover:text-zinc-200 transition">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        Settings
+      </button>
+      <div class="flex-1"></div>
+      <button id="clearAllBtn" class="text-[11px] text-zinc-500 hover:text-rose-400 transition">Clear all</button>
+    </div>
+  </div>
+</aside>
+
+<!-- Main -->
+<main class="flex-1 flex min-w-0 flex-col relative">
+  <!-- Header -->
+  <header class="h-[60px] border-b hairline flex items-center px-4 lg:px-7 gap-3 bg-[#161312]/55 backdrop-blur-xl z-30">
+    <button id="mobileSidebarBtn" class="lg:hidden p-2 -ml-2 rounded-lg hover:bg-white/5 text-zinc-300">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+    </button>
+    <div class="flex items-center gap-2">
+      <div class="relative">
+        <button id="modelBtn" class="flex items-center gap-2 bg-[#1f1b19] border border-white/[0.1] rounded-full pl-3 pr-2.5 py-1.5 text-[13px] text-zinc-200 hover:border-white/[0.18] transition">
+          <span id="modelDot" class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+          <span id="modelLabel" class="font-medium">Claude Haiku 4.5</span>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <div id="modelMenu" class="hidden absolute mt-2 left-0 w-[320px] glass-panel rounded-2xl p-1.5 shadow-2xl z-50">
+          <button data-model="haiku" class="model-option w-full text-left px-3 py-2.5 rounded-xl hover:bg-white/[0.05] text-[13.5px] text-zinc-200 flex items-start gap-3">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 mt-1.5 shrink-0"></span>
+            <div><div class="font-[550]">Claude Haiku 4.5</div><div class="text-zinc-500 text-[12px]">Fast reasoning • tokenlb</div></div>
+          </button>
+          <button data-model="owl" class="model-option w-full text-left px-3 py-2.5 rounded-xl hover:bg-white/[0.05] text-[13.5px] text-zinc-200 flex items-start gap-3">
+            <span class="w-2 h-2 rounded-full bg-purple-400 mt-1.5 shrink-0"></span>
+            <div><div class="font-[550]">Owl Alpha</div><div class="text-zinc-500 text-[12px]">Deep reasoning • OpenRouter</div></div>
+          </button>
+          <button data-model="nex" class="model-option w-full text-left px-3 py-2.5 rounded-xl hover:bg-white/[0.05] text-[13.5px] text-zinc-200 flex items-start gap-3">
+            <span class="w-2 h-2 rounded-full bg-rose-400 mt-1.5 shrink-0"></span>
+            <div><div class="font-[550]">Nex N2 Pro <span class="model-badge badge-nex ml-1">REASONING</span></div><div class="text-zinc-500 text-[12px]">Chain-of-thought • OpenRouter</div></div>
+          </button>
+          <button data-model="nemo" class="model-option w-full text-left px-3 py-2.5 rounded-xl hover:bg-white/[0.05] text-[13.5px] text-zinc-200 flex items-start gap-3">
+            <span class="w-2 h-2 rounded-full bg-lime-400 mt-1.5 shrink-0"></span>
+            <div><div class="font-[550]">Nemotron 3 Super <span class="model-badge badge-nemo ml-1">REASONING</span></div><div class="text-zinc-500 text-[12px]">NVIDIA 120B • OpenRouter</div></div>
+          </button>
+          <button data-model="oss" class="model-option w-full text-left px-3 py-2.5 rounded-xl hover:bg-white/[0.05] text-[13.5px] text-zinc-200 flex items-start gap-3">
+            <span class="w-2 h-2 rounded-full bg-sky-400 mt-1.5 shrink-0"></span>
+            <div><div class="font-[550]">GPT-OSS 120B <span class="model-badge badge-oss ml-1">REASONING</span></div><div class="text-zinc-500 text-[12px]">OpenAI open-weight • OpenRouter</div></div>
+          </button>
+          <div class="mx-2 my-1 border-t border-white/[0.06]"></div>
+          <button data-model="agent" class="model-option w-full text-left px-3 py-2.5 rounded-xl hover:bg-white/[0.05] text-[13.5px] text-zinc-200 flex items-start gap-3">
+            <span class="w-2 h-2 rounded-full bg-gradient-to-br from-emerald-400 to-purple-400 mt-1.5 shrink-0"></span>
+            <div><div class="font-[550]">Agent Mode <span class="model-badge badge-agent ml-1">FUSION</span></div><div class="text-zinc-500 text-[12px]">All 5 models combined into one answer</div></div>
+          </button>
+        </div>
+      </div>
+    </div>
+    <div class="hidden md:flex items-center gap-4 ml-4 text-[13px] text-zinc-400">
+      <label class="flex items-center gap-2 cursor-pointer text-zinc-300">Temp <input id="tempInput" type="number" min="0" max="2" step="0.1" value="0.7" class="w-14 bg-transparent border border-white/[0.1] rounded-md px-2 py-1 text-[12px] mono outline-none focus:border-[#ff9d42]/50"></label>
+    </div>
+    <div class="flex-1"></div>
+    <div class="flex items-center gap-2.5 text-zinc-400">
+      <button id="shareBtn" class="hidden sm:flex items-center gap-1.5 text-[13px] hover:text-zinc-200 transition"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg> Share</button>
+      <button id="artifactToggle" class="p-2 rounded-lg hover:bg-white/5 hover:text-zinc-200 transition" title="Toggle canvas">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="9" y1="3" x2="9" y2="21"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <div class="flex-1 flex min-h-0 relative">
+    <!-- Chat column -->
+    <section class="flex-1 flex flex-col min-w-0 relative">
+      <div id="chatScroll" class="flex-1 overflow-y-auto scroll-thin">
+        <div class="max-w-[820px] mx-auto px-5 lg:px-8 pt-14 pb-40" id="chatStream">
+          <div id="welcomeBlock">
+            <div class="mb-2 text-[11.5px] tracking-widest text-zinc-500 uppercase mono">Kryx • Multi-Model Engine</div>
+            <h1 class="display text-[46px] sm:text-[60px] leading-[0.96] tracking-[-0.022em] text-[#f3e8df]">Where does<br/>your mind<br/>want to go?</h1>
+            <p class="mt-5 text-[15.5px] leading-relaxed text-zinc-400 max-w-[560px]">Three engines, one interface. Claude Haiku for speed. Owl Alpha for depth. <span class="text-purple-300 font-medium">Agent Mode</span> fuses both for the best answer. Code previews built in.</p>
+            <div class="mt-6 grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-[13px]">
+              <div class="rounded-2xl p-3.5 bg-white/[0.04] border border-white/[0.08]">
+                <div class="flex items-center gap-2 mb-1.5"><span class="w-2 h-2 rounded-full bg-emerald-400"></span><span class="font-medium text-zinc-200">Claude Haiku 4.5</span></div>
+                <div class="text-zinc-500 text-[12px]">Fast, sharp, practical reasoning via tokenlb</div>
+              </div>
+              <div class="rounded-2xl p-3.5 bg-white/[0.04] border border-white/[0.08]">
+                <div class="flex items-center gap-2 mb-1.5"><span class="w-2 h-2 rounded-full bg-purple-400"></span><span class="font-medium text-zinc-200">Owl Alpha</span></div>
+                <div class="text-zinc-500 text-[12px]">Deep reasoning engine via OpenRouter</div>
+              </div>
+              <div class="rounded-2xl p-3.5 bg-white/[0.04] border border-white/[0.08] relative overflow-hidden">
+                <div class="absolute inset-0 bg-gradient-to-br from-emerald-500/[0.04] to-purple-500/[0.04]"></div>
+                <div class="relative flex items-center gap-2 mb-1.5"><span class="w-2 h-2 rounded-full bg-gradient-to-br from-emerald-400 to-purple-400"></span><span class="font-medium text-zinc-200">Agent Mode</span></div>
+                <div class="relative text-zinc-500 text-[12px]">Both models fused into one superior answer</div>
+              </div>
+            </div>
+            <div class="mt-6 flex flex-wrap gap-2.5 text-[13px]">
+              <button class="starter-chip px-3.5 py-2 rounded-full bg-white/[0.055] hover:bg-white/[0.09] border border-white/[0.09] text-zinc-300 transition">Create a landing page for a SaaS product</button>
+              <button class="starter-chip px-3.5 py-2 rounded-full bg-white/[0.055] hover:bg-white/[0.09] border border-white/[0.09] text-zinc-300 transition">Explain transformer attention visually</button>
+              <button class="starter-chip px-3.5 py-2 rounded-full bg-white/[0.055] hover:bg-white/[0.09] border border-white/[0.09] text-zinc-300 transition">Build a React todo app with animations</button>
+              <button class="starter-chip px-3.5 py-2 rounded-full bg-white/[0.055] hover:bg-white/[0.09] border border-white/[0.09] text-zinc-300 transition">Draft a product teardown</button>
+            </div>
+          </div>
+          <div id="messages" class="space-y-8 mt-10"></div>
+          <div id="thinkingRow" class="hidden mt-4 text-[13.5px] text-zinc-400 flex items-center gap-3">
+            <span id="thinkingLabel" class="shimmer-text">Kryx is thinking</span>
+            <span class="flex gap-1"><span class="dot w-1.5 h-1.5 rounded-full bg-zinc-500"></span><span class="dot w-1.5 h-1.5 rounded-full bg-zinc-500"></span><span class="dot w-1.5 h-1.5 rounded-full bg-zinc-500"></span></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Composer -->
+      <div class="absolute bottom-0 left-0 right-0 pointer-events-none z-20">
+        <div class="max-w-[820px] mx-auto px-5 lg:px-8 pb-5 lg:pb-7 pointer-events-auto">
+          <div class="composer-wrap glass-panel rounded-[26px] shadow-[0_24px_80px_rgba(0,0,0,.55)] transition">
+            <div class="px-4 pt-3">
+              <textarea id="promptInput" rows="1" placeholder="Message Kryx…" class="w-full bg-transparent outline-none resize-none text-[15.5px] placeholder-zinc-500 text-zinc-100 leading-relaxed py-2 max-h-[180px]"></textarea>
+            </div>
+            <div class="px-3 pb-3 flex items-center gap-1.5 text-zinc-400">
+              <button class="p-2 rounded-full hover:bg-white/[0.06] hover:text-zinc-200 transition" id="attachBtn" title="Attach"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg></button>
+              <input id="fileInput" type="file" multiple class="hidden"/>
+              <button class="p-2 rounded-full hover:bg-white/[0.06] hover:text-zinc-200 transition" title="Voice" id="voiceBtn"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg></button>
+              <div class="flex items-center gap-1.5 text-[11.5px] text-zinc-500 ml-2">
+                <span id="activeModelChip" class="hidden sm:inline">Haiku 4.5</span>
+                <span>•</span>
+                <span id="tokenCount" class="mono">0 tok</span>
+              </div>
+              <div class="flex-1"></div>
+              <button id="stopBtn" class="hidden mr-2 px-3 py-1.5 rounded-full text-[12.5px] border border-white/[0.14] text-zinc-300 hover:bg-white/[0.05]">Stop</button>
+              <button id="sendBtn" class="w-9 h-9 rounded-full bg-[#f3e9e0] text-[#181310] flex items-center justify-center hover:brightness-95 transition shadow">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+              </button>
+            </div>
+          </div>
+          <div class="text-center text-[11.5px] text-zinc-500 mt-2.5">Kryx can make mistakes. Verify important information.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Artifact Dock -->
+    <aside id="artifactDock" class="w-[420px] xl:w-[480px] border-l hairline bg-[#161312]/70 backdrop-blur-2xl hidden flex-col">
+      <div class="h-[60px] border-b hairline px-4 flex items-center justify-between">
+        <div class="text-[13.5px] text-zinc-300 font-medium">Canvas & Previews</div>
+        <div class="flex items-center gap-2 text-zinc-400">
+          <button class="p-1.5 rounded hover:bg-white/5" id="closeArtifact"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+        </div>
+      </div>
+      <div class="flex-1 overflow-y-auto scroll-thin p-4 space-y-3" id="artifactsMount"></div>
+    </aside>
+  </div>
+</main>
+</div>
+
+<!-- Preview Modal -->
+<div id="previewModal" class="fixed inset-0 z-[70] hidden">
+  <div class="absolute inset-0 bg-black/75 backdrop-blur-sm" id="previewBackdrop"></div>
+  <div class="absolute inset-3 sm:inset-6 lg:inset-10 flex flex-col rounded-3xl overflow-hidden border border-white/[0.1] shadow-2xl bg-[#14100f]">
+    <!-- Preview Chrome -->
+    <div class="h-[52px] bg-[#1c1817] border-b border-white/[0.08] flex items-center px-4 gap-3 shrink-0">
+      <div class="flex items-center gap-2 pr-2">
+        <div class="flex gap-1.5">
+          <span class="w-3 h-3 rounded-full bg-[#ff5f57]"></span>
+          <span class="w-3 h-3 rounded-full bg-[#fdbc40]"></span>
+          <span class="w-3 h-3 rounded-full bg-[#33c748]"></span>
+        </div>
+        <div class="ml-1 text-[11px] font-medium text-zinc-300">Kryx Live Preview</div>
+      </div>
+
+      <!-- Device size toggle -->
+      <div class="flex items-center bg-[#161312] rounded-full border border-white/[0.08] p-0.5 ml-3">
+        <button class="preview-size-btn px-3 py-1 text-[11.5px] rounded-full hover:bg-white/[0.06] active:bg-white/10 transition" data-size="100">Desktop</button>
+        <button class="preview-size-btn px-3 py-1 text-[11.5px] rounded-full hover:bg-white/[0.06] transition" data-size="768">Tablet</button>
+        <button class="preview-size-btn px-3 py-1 text-[11.5px] rounded-full hover:bg-white/[0.06] transition" data-size="375">Mobile</button>
+      </div>
+
+      <div class="flex-1 mx-4 min-w-0">
+        <div class="bg-[#151210] rounded-lg px-3 py-1 text-[12px] text-emerald-300/90 mono text-center truncate border border-white/[0.05]" id="previewUrl">kryx://live-preview</div>
+      </div>
+
+      <div class="flex items-center gap-1.5">
+        <button id="previewRefresh" class="flex items-center gap-1.5 px-3 py-1.5 text-[12.5px] rounded-xl text-zinc-300 hover:bg-white/[0.06] border border-white/[0.08] transition" title="Refresh preview">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 0 1-9 9 9 9 0 0 1-9-9 9 9 0 0 1 9-9"/><path d="M22 12a10 10 0 0 0-10-10"/><path d="M12 2v4"/></svg>
+          <span class="hidden sm:inline text-[11.5px]">Refresh</span>
+        </button>
+        <button id="previewCopyCode" class="flex items-center gap-1.5 px-3 py-1.5 text-[12.5px] rounded-xl text-zinc-300 hover:bg-white/[0.06] border border-white/[0.08] transition" title="Copy full HTML">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          <span class="hidden sm:inline text-[11.5px]">Copy</span>
+        </button>
+        <button id="previewNewTab" class="flex items-center gap-1.5 px-3 py-1.5 text-[12.5px] rounded-xl text-zinc-300 hover:bg-white/[0.06] border border-white/[0.08] transition">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+          <span class="hidden sm:inline text-[11.5px]">New Tab</span>
+        </button>
+        <button id="previewDownload" class="flex items-center gap-1.5 px-3 py-1.5 text-[12.5px] rounded-xl bg-gradient-to-r from-emerald-400 to-emerald-500 text-black font-medium hover:brightness-105 transition shadow-sm">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          <span class="text-[12px] font-semibold">Download</span>
+        </button>
+        <button id="previewClose" class="ml-1 p-2 rounded-xl hover:bg-white/5 text-zinc-400 hover:text-zinc-100 transition">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Preview Content -->
+    <div class="flex-1 bg-[#f8f1e9] flex items-center justify-center overflow-auto p-3" id="previewContainer">
+      <div id="previewWrapper" class="preview-wrapper transition-all duration-200 shadow-2xl" style="width:100%; max-width:100%; height:100%; background:#fff; border-radius:10px; overflow:hidden;">
+        <iframe id="previewFrame" class="w-full h-full border-0 bg-white" sandbox="allow-scripts allow-modals allow-forms allow-same-origin allow-popups"></iframe>
+      </div>
+    </div>
+
+    <div class="h-10 bg-[#1c1817] border-t border-white/[0.06] px-4 flex items-center justify-between text-[11px] text-zinc-500 mono shrink-0">
+      <div>Live sandbox • Changes are not saved automatically</div>
+      <div class="hidden sm:block">Press <span class="text-zinc-400">Esc</span> to close</div>
+    </div>
+  </div>
+</div>
+
+<!-- Settings Modal -->
+<div id="settingsModal" class="fixed inset-0 z-[60] hidden">
+  <div class="absolute inset-0 bg-black/60 backdrop-blur-sm" data-close-settings></div>
+  <div class="absolute left-1/2 top-[6vh] -translate-x-1/2 w-[min(780px,94vw)] max-h-[88vh] overflow-y-auto glass-panel rounded-[22px] shadow-2xl">
+    <div class="px-6 py-4 border-b border-white/[0.08] flex items-center justify-between sticky top-0 bg-[#1c1817]/95 backdrop-blur-xl z-10 rounded-t-[22px]">
+      <div class="text-[17px] font-[600] text-zinc-100">Kryx Settings</div>
+      <button class="p-1.5 rounded-lg hover:bg-white/5 text-zinc-400" data-close-settings><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+    </div>
+    <div class="p-6 space-y-6">
+      <div class="rounded-2xl border border-white/[0.08] p-4 space-y-4">
+        <div class="flex items-center gap-2 text-[14px] font-[550] text-zinc-200"><span class="w-2 h-2 rounded-full bg-emerald-400"></span> Claude Haiku 4.5 (tokenlb)</div>
+        <div><label class="text-[12.5px] text-zinc-500">API Base</label><input id="s_haikuBase" value="https://tokenlb.net/v1/chat/completions" class="mt-1 w-full bg-[#201c1a] border border-white/[0.1] rounded-xl px-3 py-2.5 text-[13.5px] outline-none focus:border-emerald-400/50 mono text-zinc-200"/></div>
+        <div><label class="text-[12.5px] text-zinc-500">API Key</label><input id="s_haikuKey" type="password" class="mt-1 w-full bg-[#201c1a] border border-white/[0.1] rounded-xl px-3 py-2.5 text-[13.5px] outline-none focus:border-emerald-400/50 mono text-zinc-200"/></div>
+        <div><label class="text-[12.5px] text-zinc-500">Model ID</label><input id="s_haikuModel" value="claude-haiku-4-5-20251001" class="mt-1 w-full bg-[#201c1a] border border-white/[0.1] rounded-xl px-3 py-2.5 text-[13.5px] outline-none focus:border-emerald-400/50 mono text-zinc-200"/></div>
+      </div>
+      <div class="rounded-2xl border border-white/[0.08] p-4 space-y-4">
+        <div class="flex items-center gap-2 text-[14px] font-[550] text-zinc-200"><span class="w-2 h-2 rounded-full bg-purple-400"></span> Owl Alpha (OpenRouter)</div>
+        <div><label class="text-[12.5px] text-zinc-500">API Base</label><input id="s_owlBase" value="https://openrouter.ai/api/v1/chat/completions" class="mt-1 w-full bg-[#201c1a] border border-white/[0.1] rounded-xl px-3 py-2.5 text-[13.5px] outline-none focus:border-purple-400/50 mono text-zinc-200"/></div>
+        <div><label class="text-[12.5px] text-zinc-500">API Key</label><input id="s_owlKey" type="password" class="mt-1 w-full bg-[#201c1a] border border-white/[0.1] rounded-xl px-3 py-2.5 text-[13.5px] outline-none focus:border-purple-400/50 mono text-zinc-200"/></div>
+        <div><label class="text-[12.5px] text-zinc-500">Model ID</label><input id="s_owlModel" value="openrouter/owl-alpha" class="mt-1 w-full bg-[#201c1a] border border-white/[0.1] rounded-xl px-3 py-2.5 text-[13.5px] outline-none focus:border-purple-400/50 mono text-zinc-200"/></div>
+      </div>
+      <div class="rounded-2xl border border-white/[0.08] p-4 space-y-4">
+        <div class="flex items-center gap-2 text-[14px] font-[550] text-zinc-200"><span class="w-2 h-2 rounded-full bg-rose-400"></span> Nex N2 Pro (OpenRouter)</div>
+        <div><label class="text-[12.5px] text-zinc-500">API Base</label><input id="s_nexBase" value="https://openrouter.ai/api/v1/chat/completions" class="mt-1 w-full bg-[#201c1a] border border-white/[0.1] rounded-xl px-3 py-2.5 text-[13.5px] outline-none focus:border-rose-400/50 mono text-zinc-200"/></div>
+        <div><label class="text-[12.5px] text-zinc-500">API Key</label><input id="s_nexKey" type="password" class="mt-1 w-full bg-[#201c1a] border border-white/[0.1] rounded-xl px-3 py-2.5 text-[13.5px] outline-none focus:border-rose-400/50 mono text-zinc-200"/></div>
+        <div><label class="text-[12.5px] text-zinc-500">Model ID</label><input id="s_nexModel" value="nex-agi/nex-n2-pro:free" class="mt-1 w-full bg-[#201c1a] border border-white/[0.1] rounded-xl px-3 py-2.5 text-[13.5px] outline-none focus:border-rose-400/50 mono text-zinc-200"/></div>
+      </div>
+      <div class="rounded-2xl border border-white/[0.08] p-4 space-y-4">
+        <div class="flex items-center gap-2 text-[14px] font-[550] text-zinc-200"><span class="w-2 h-2 rounded-full bg-lime-400"></span> Nemotron 3 Super (OpenRouter)</div>
+        <div><label class="text-[12.5px] text-zinc-500">API Base</label><input id="s_nemoBase" value="https://openrouter.ai/api/v1/chat/completions" class="mt-1 w-full bg-[#201c1a] border border-white/[0.1] rounded-xl px-3 py-2.5 text-[13.5px] outline-none focus:border-lime-400/50 mono text-zinc-200"/></div>
+        <div><label class="text-[12.5px] text-zinc-500">API Key</label><input id="s_nemoKey" type="password" class="mt-1 w-full bg-[#201c1a] border border-white/[0.1] rounded-xl px-3 py-2.5 text-[13.5px] outline-none focus:border-lime-400/50 mono text-zinc-200"/></div>
+        <div><label class="text-[12.5px] text-zinc-500">Model ID</label><input id="s_nemoModel" value="nvidia/nemotron-3-super-120b-a12b:free" class="mt-1 w-full bg-[#201c1a] border border-white/[0.1] rounded-xl px-3 py-2.5 text-[13.5px] outline-none focus:border-lime-400/50 mono text-zinc-200"/></div>
+      </div>
+      <div class="rounded-2xl border border-white/[0.08] p-4 space-y-4">
+        <div class="flex items-center gap-2 text-[14px] font-[550] text-zinc-200"><span class="w-2 h-2 rounded-full bg-sky-400"></span> GPT-OSS 120B (OpenRouter)</div>
+        <div><label class="text-[12.5px] text-zinc-500">API Base</label><input id="s_ossBase" value="https://openrouter.ai/api/v1/chat/completions" class="mt-1 w-full bg-[#201c1a] border border-white/[0.1] rounded-xl px-3 py-2.5 text-[13.5px] outline-none focus:border-sky-400/50 mono text-zinc-200"/></div>
+        <div><label class="text-[12.5px] text-zinc-500">API Key</label><input id="s_ossKey" type="password" class="mt-1 w-full bg-[#201c1a] border border-white/[0.1] rounded-xl px-3 py-2.5 text-[13.5px] outline-none focus:border-sky-400/50 mono text-zinc-200"/></div>
+        <div><label class="text-[12.5px] text-zinc-500">Model ID</label><input id="s_ossModel" value="openai/gpt-oss-120b:free" class="mt-1 w-full bg-[#201c1a] border border-white/[0.1] rounded-xl px-3 py-2.5 text-[13.5px] outline-none focus:border-sky-400/50 mono text-zinc-200"/></div>
+      </div>
+      <div class="rounded-2xl border border-white/[0.08] p-4 space-y-4">
+        <div class="text-[14px] font-[550] text-zinc-200">General</div>
+        <div><label class="text-[12.5px] text-zinc-500">System prompt</label><textarea id="s_system" rows="3" class="mt-1 w-full bg-[#201c1a] border border-white/[0.1] rounded-xl px-3 py-2.5 text-[13.5px] outline-none focus:border-[#ff9d42]/50 text-zinc-200 resize-none"></textarea></div>
+        <div><label class="text-[12.5px] text-zinc-500">Temperature</label><input id="s_temp" type="number" min="0" max="2" step="0.1" value="0.7" class="mt-1 w-full bg-[#201c1a] border border-white/[0.1] rounded-xl px-3 py-2.5 text-[13.5px] outline-none mono text-zinc-200"/></div>
+      </div>
+      <div class="flex justify-end gap-2 pt-1">
+        <button data-close-settings class="px-4 py-2 rounded-xl text-[13.5px] text-zinc-300 hover:bg-white/[0.05]">Cancel</button>
+        <button id="saveSettingsBtn" class="px-5 py-2 rounded-xl text-[13.5px] bg-[#f3e9e0] text-[#181310] font-[550]">Save</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Mobile Drawer -->
+<div id="mobileDrawer" class="fixed inset-0 z-40 hidden lg:hidden">
+  <div class="absolute inset-0 bg-black/55" id="mobileDrawerBackdrop"></div>
+  <div class="absolute left-0 top-0 bottom-0 w-[300px] bg-[#161312] border-r border-white/[0.08] p-4 overflow-y-auto">
+    <div class="flex items-center justify-between mb-3">
+      <div class="flex items-center gap-2"><div class="w-8 h-8 rounded-[11px] bg-[#f5eee7] text-[#151210] flex items-center justify-center font-[600] text-[15px] display">K</div><div class="font-[600] text-zinc-100">Kryx</div></div>
+      <button id="closeMobileDrawer" class="p-2 rounded-lg hover:bg-white/5 text-zinc-400"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+    </div>
+    <button id="newChatBtnMobile" class="w-full mb-3 py-2.5 rounded-xl border border-white/[0.1] text-[13px] text-zinc-300 hover:bg-white/[0.05] transition">+ New Chat</button>
+    <div id="mobileThreadList" class="space-y-1 text-[13.5px]"></div>
+  </div>
+</div>
+
+<script>
+const $=s=>document.querySelector(s);
+const $$=s=>[...document.querySelectorAll(s)];
+
+/* ===== PROVIDERS ===== */
+const OPENROUTER_KEY = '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';
+const PROVIDERS = {
+  haiku: {
+    id: 'haiku',
+    label: 'Claude Haiku 4.5',
+    chipLabel: 'Haiku 4.5',
+    dotColor: 'bg-emerald-400',
+    badgeClass: 'badge-haiku',
+    base: 'https://tokenlb.net/v1/chat/completions',
+    key: 'sk-jzRxfWJjOoJHd3AdQiJT7yyW91xveZO9avalugMv4rIy1SGY',
+    model: 'claude-haiku-4-5-20251001',
+    headers: {},
+    reasoning: false
+  },
+  owl: {
+    id: 'owl',
+    label: 'Owl Alpha',
+    chipLabel: 'Owl Alpha',
+    dotColor: 'bg-purple-400',
+    badgeClass: 'badge-owl',
+    base: 'https://openrouter.ai/api/v1/chat/completions',
+    key: OPENROUTER_KEY,
+    model: 'openrouter/owl-alpha',
+    headers: { 'HTTP-Referer': 'https://kryx.app', 'X-OpenRouter-Title': 'Kryx Chat' },
+    reasoning: false
+  },
+  nex: {
+    id: 'nex',
+    label: 'Nex N2 Pro',
+    chipLabel: 'Nex N2 Pro',
+    dotColor: 'bg-rose-400',
+    badgeClass: 'badge-nex',
+    base: 'https://openrouter.ai/api/v1/chat/completions',
+    key: OPENROUTER_KEY,
+    model: 'nex-agi/nex-n2-pro:free',
+    headers: { 'HTTP-Referer': 'https://kryx.app', 'X-OpenRouter-Title': 'Kryx Chat' },
+    reasoning: true
+  },
+  nemo: {
+    id: 'nemo',
+    label: 'Nemotron 3 Super',
+    chipLabel: 'Nemotron 3',
+    dotColor: 'bg-lime-400',
+    badgeClass: 'badge-nemo',
+    base: 'https://openrouter.ai/api/v1/chat/completions',
+    key: OPENROUTER_KEY,
+    model: 'nvidia/nemotron-3-super-120b-a12b:free',
+    headers: { 'HTTP-Referer': 'https://kryx.app', 'X-OpenRouter-Title': 'Kryx Chat' },
+    reasoning: true
+  },
+  oss: {
+    id: 'oss',
+    label: 'GPT-OSS 120B',
+    chipLabel: 'GPT-OSS',
+    dotColor: 'bg-sky-400',
+    badgeClass: 'badge-oss',
+    base: 'https://openrouter.ai/api/v1/chat/completions',
+    key: OPENROUTER_KEY,
+    model: 'openai/gpt-oss-120b:free',
+    headers: { 'HTTP-Referer': 'https://kryx.app', 'X-OpenRouter-Title': 'Kryx Chat' },
+    reasoning: true
+  }
+};
+
+/* ===== STATE ===== */
+let state = {
+  activeModel: localStorage.getItem('k_model') || 'haiku',
+  temperature: parseFloat(localStorage.getItem('k_temp') || '0.7'),
+  systemPrompt: localStorage.getItem('k_system') || 'You are Kryx, a sharp, warm, and concise AI collaborator. Be helpful, honest, and practical. Use clear structure, brief reasoning when useful, and tasteful formatting. Default to being friendly and direct. When asked to create websites, apps, or HTML, always produce complete, working, single-file HTML code.',
+  conversations: JSON.parse(localStorage.getItem('k_convos') || '[]'),
+  currentId: localStorage.getItem('k_current') || null,
+  sending: false,
+  abortCtrl: null
+};
+
+function load(){
+  const s = localStorage.getItem('k_providers');
+  if(s){ try{ const p=JSON.parse(s); Object.keys(p).forEach(k=>{ if(PROVIDERS[k]) Object.assign(PROVIDERS[k],p[k]); }); }catch(e){} }
+}
+load();
+
+function save(){
+  localStorage.setItem('k_model', state.activeModel);
+  localStorage.setItem('k_temp', String(state.temperature));
+  localStorage.setItem('k_system', state.systemPrompt);
+  localStorage.setItem('k_convos', JSON.stringify(state.conversations));
+  localStorage.setItem('k_current', state.currentId||'');
+  const provSave = {};
+  Object.keys(PROVIDERS).forEach(k => { provSave[k] = { base: PROVIDERS[k].base, key: PROVIDERS[k].key, model: PROVIDERS[k].model }; });
+  localStorage.setItem('k_providers', JSON.stringify(provSave));
+}
+
+const uid=()=>Math.random().toString(36).slice(2,10);
+const esc=s=>(s||'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+
+/* ===== CONVERSATIONS ===== */
+function newConvo(title=''){
+  const c={id:uid(),title:title||'New thread',updatedAt:Date.now(),messages:[],model:state.activeModel};
+  state.conversations.unshift(c);
+  state.currentId=c.id;
+  save(); renderThreads();
+  return c;
+}
+function cur(){ return state.conversations.find(c=>c.id===state.currentId)||null; }
+if(!state.conversations.length) newConvo('');
+
+/* ===== THREADS ===== */
+function renderThreads(q=''){
+  let items=[...state.conversations];
+  if(q){ const ql=q.toLowerCase(); items=items.filter(c=>(c.title||'').toLowerCase().includes(ql)||c.messages.some(m=>m.content.toLowerCase().includes(ql))); }
+  const html=items.map(c=>{
+    const a=c.id===state.currentId;
+    const mdl=c.model||'haiku';
+    const badge=mdl==='agent'?'badge-agent':mdl==='owl'?'badge-owl':mdl==='nex'?'badge-nex':mdl==='nemo'?'badge-nemo':mdl==='oss'?'badge-oss':'badge-haiku';
+    const prev=c.messages.find(m=>m.role==='assistant')?.content?.slice(0,70).replace(/\n/g,' ')||'New conversation';
+    return `<button data-tid="${c.id}" class="w-full text-left px-3 py-[10px] rounded-[14px] transition ${a?'bg-white/[0.065]':'hover:bg-white/[0.035]'} group">
+      <div class="flex items-center gap-2"><span class="text-[13.4px] ${a?'text-zinc-100':'text-zinc-300'} truncate flex-1">${esc(c.title||'New thread')}</span><span class="model-badge ${badge}">${mdl==='agent'?'AGT':mdl==='owl'?'OWL':mdl==='nex'?'NEX':mdl==='nemo'?'NMO':mdl==='oss'?'OSS':'HKU'}</span></div>
+      <div class="text-[12px] text-zinc-500 truncate mt-[2px]">${esc(prev)}</div>
+      <button data-del="${c.id}" class="absolute right-2 top-2 hidden group-hover:block text-zinc-500 hover:text-rose-400 text-[11px]">✕</button>
+    </button>`;
+  }).join('')||'<div class="px-3 py-6 text-zinc-500 text-[13px]">No threads yet.</div>';
+  $('#threadList').innerHTML=html;
+  $('#mobileThreadList').innerHTML=html;
+  ['#threadList','#mobileThreadList'].forEach(sel=>{
+    $$(sel+' [data-tid]').forEach(b=>b.onclick=()=>{ state.currentId=b.dataset.tid; save(); renderChat(); renderThreads(); closeMobileDrawer(); });
+    $$(sel+' [data-del]').forEach(b=>b.onclick=e=>{ e.stopPropagation(); state.conversations=state.conversations.filter(c=>c.id!==b.dataset.del); if(state.currentId===b.dataset.del){state.currentId=state.conversations[0]?.id||null;} save(); renderThreads(); renderChat(); });
+  });
+}
+
+/* ===== MARKDOWN ===== */
+function md(s){
+  marked.setOptions({breaks:true,gfm:true});
+  return DOMPurify.sanitize(marked.parse(s||''));
+}
+
+/* ===== DETECT PREVIEWABLE HTML ===== */
+function extractHTMLBlocks(text){
+  const blocks=[];
+  const re=/```(?:html?)\n([\s\S]*?)```/gi;
+  let m;
+  while((m=re.exec(text))!==null){
+    const code=m[1].trim();
+    if(code.length>80 && (code.includes('<html')||code.includes('<!DOCTYPE')||code.includes('<body')||code.includes('<div')))
+      blocks.push(code);
+  }
+  // also check for full-page html without fences
+  if(!blocks.length && text.includes('<!DOCTYPE') && text.includes('</html>')){
+    const start=text.indexOf('<!DOCTYPE');
+    const end=text.indexOf('</html>')+7;
+    if(end>start) blocks.push(text.slice(start,end));
+  }
+  return blocks;
+}
+
+function extractAllCode(text){
+  const blocks=[];
+  const re=/```(\w*)\n([\s\S]*?)```/g;
+  let m;
+  while((m=re.exec(text))!==null){
+    if(m[2].trim().length>30) blocks.push({lang:m[1]||'txt', code:m[2].trim()});
+  }
+  return blocks;
+}
+
+/* ===== RENDER CHAT ===== */
+function renderChat(){
+  const c=cur();
+  const el=$('#messages');
+  el.innerHTML='';
+  if(!c||!c.messages.length){ $('#welcomeBlock').classList.remove('hidden'); return; }
+  $('#welcomeBlock').classList.add('hidden');
+  c.messages.forEach((m,i)=>appendMsg(m,i));
+  scrollEnd(true);
+}
+
+function appendMsg(m,idx){
+  const el=$('#messages');
+  const w=document.createElement('div');
+  w.className='rise-in';
+  w.dataset.idx=idx;
+  if(m.role==='user'){
+    w.innerHTML=`<div class="flex justify-end"><div class="max-w-[720px] bg-[#ebe3da] text-[#1a1715] rounded-[20px] px-4 py-3 text-[15px] leading-relaxed shadow-sm">${esc(m.content).replace(/\n/g,'<br>')}</div></div>`;
+  } else {
+    const modelId=m.model||'haiku';
+    const badge=modelId==='agent'?'badge-agent':modelId==='owl'?'badge-owl':modelId==='nex'?'badge-nex':modelId==='nemo'?'badge-nemo':modelId==='oss'?'badge-oss':'badge-haiku';
+    const label=modelId==='agent'?'Agent Mode':modelId==='owl'?'Owl Alpha':modelId==='nex'?'Nex N2 Pro':modelId==='nemo'?'Nemotron 3 Super':modelId==='oss'?'GPT-OSS 120B':'Claude Haiku';
+    const htmlContent=md(m.content);
+    const htmlBlocks=extractHTMLBlocks(m.content);
+    const hasPreview=htmlBlocks.length>0;
+
+    w.innerHTML=`<div class="max-w-[740px]">
+      <div class="flex items-center gap-2 mb-2"><span class="text-[11px] tracking-wider text-zinc-500 uppercase mono">${label}</span><span class="model-badge ${badge}">${modelId==='agent'?'FUSION':modelId.toUpperCase()}</span></div>
+      <div class="prose-kryx msg-prose">${htmlContent}</div>
+      ${hasPreview ? `<div class="mt-4 flex flex-wrap gap-2">${htmlBlocks.map((_,bi)=>`<button class="preview-btn flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-gradient-to-r from-emerald-500/10 to-purple-500/10 border border-white/[0.12] text-[13px] text-zinc-200 hover:border-white/[0.22] transition" data-pidx="${idx}" data-bidx="${bi}">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+        Preview Website${htmlBlocks.length>1?' #'+(bi+1):''}
+      </button>
+      <button class="download-btn flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-white/[0.05] border border-white/[0.12] text-[13px] text-zinc-300 hover:border-white/[0.22] transition" data-pidx="${idx}" data-bidx="${bi}">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        Download .html
+      </button>`).join('')}</div>`:''}
+      <div class="mt-3 flex items-center gap-3 text-[11.5px] text-zinc-500">
+        <button class="hover:text-zinc-300 transition copy-msg" data-ci="${idx}">Copy</button>
+        <button class="hover:text-zinc-300 transition regen-msg" data-ri="${idx}">Regenerate</button>
+      </div>
+    </div>`;
+  }
+  el.appendChild(w);
+  w.querySelectorAll('pre code').forEach(b=>{ try{hljs.highlightElement(b)}catch(e){} });
+  w.querySelectorAll('.copy-msg').forEach(b=>b.onclick=()=>{ const c2=cur(); navigator.clipboard.writeText(c2.messages[idx].content); b.textContent='Copied!'; setTimeout(()=>b.textContent='Copy',1200); });
+  w.querySelectorAll('.regen-msg').forEach(b=>b.onclick=()=>regenClean(parseInt(b.dataset.ri)));
+  w.querySelectorAll('.preview-btn').forEach(b=>b.onclick=()=>{
+    const c2=cur(); const blocks=extractHTMLBlocks(c2.messages[parseInt(b.dataset.pidx)].content);
+    openPreview(blocks[parseInt(b.dataset.bidx)]);
+  });
+  w.querySelectorAll('.download-btn').forEach(b=>b.onclick=()=>{
+    const c2=cur(); const blocks=extractHTMLBlocks(c2.messages[parseInt(b.dataset.pidx)].content);
+    downloadHTML(blocks[parseInt(b.dataset.bidx)]);
+  });
+  // Also push code to artifact dock
+  const allCode=extractAllCode(m.content||'');
+  if(allCode.length && m.role==='assistant') pushArtifacts(allCode);
+}
+
+function scrollEnd(instant=false){ const s=$('#chatScroll'); s.scrollTo({top:s.scrollHeight,behavior:instant?'auto':'smooth'}); }
+
+/* ===== PREVIEW ===== */
+let currentPreviewCode='';
+function openPreview(code){
+  currentPreviewCode = code || '';
+  $('#previewModal').classList.remove('hidden');
+  const frame = $('#previewFrame');
+  const wrapper = $('#previewWrapper');
+  if (wrapper) wrapper.style.width = '100%';
+  if (frame) {
+    frame.srcdoc = currentPreviewCode;
+  }
+  // highlight desktop button
+  $$('.preview-size-btn').forEach(b=>b.classList.remove('bg-white/10'));
+  const desk = document.querySelector('.preview-size-btn[data-size="100"]');
+  if(desk) desk.classList.add('bg-white/10');
+}
+
+// Size buttons
+function setPreviewSize(size){
+  const wrapper = $('#previewWrapper');
+  if(!wrapper) return;
+  if(size === '100'){
+    wrapper.style.width = '100%';
+    wrapper.style.maxWidth = '100%';
+  } else if(size === '768'){
+    wrapper.style.width = '768px';
+    wrapper.style.maxWidth = '768px';
+  } else if(size === '375'){
+    wrapper.style.width = '375px';
+    wrapper.style.maxWidth = '375px';
+  }
+}
+document.addEventListener('click', (e)=>{
+  const btn = e.target.closest('.preview-size-btn');
+  if(!btn) return;
+  $$('.preview-size-btn').forEach(b=>b.classList.remove('bg-white/10'));
+  btn.classList.add('bg-white/10');
+  setPreviewSize(btn.dataset.size);
+});
+
+// Close preview
+function closePreview(){ $('#previewModal').classList.add('hidden'); }
+$('#previewClose').onclick = $('#previewBackdrop').onclick = closePreview;
+document.addEventListener('keydown', e => { if(e.key === 'Escape' && !$('#previewModal').classList.contains('hidden')) closePreview(); });
+
+// New Tab
+$('#previewNewTab').onclick = () => {
+  if(!currentPreviewCode) return;
+  const w = window.open('','_blank');
+  w.document.write(currentPreviewCode);
+  w.document.close();
+};
+
+// Download (guaranteed to work)
+$('#previewDownload').onclick = () => downloadHTML(currentPreviewCode || '');
+
+// Refresh preview
+$('#previewRefresh').onclick = () => {
+  const frame = $('#previewFrame');
+  if(frame && currentPreviewCode) {
+    frame.srcdoc = currentPreviewCode;
+  }
+};
+
+// Copy full HTML from preview
+$('#previewCopyCode').onclick = async () => {
+  if(!currentPreviewCode) return;
+  try {
+    await navigator.clipboard.writeText(currentPreviewCode);
+    const orig = $('#previewCopyCode').innerHTML;
+    $('#previewCopyCode').innerHTML = 'Copied!';
+    setTimeout(()=>{ if($('#previewCopyCode')) $('#previewCopyCode').innerHTML = orig; }, 1400);
+  } catch(e) {
+    const w = window.open('','_blank');
+    w.document.write(currentPreviewCode);
+    w.document.close();
+  }
+};
+
+function downloadHTML(code){
+  if(!code || typeof code !== 'string' || code.length < 5) {
+    alert('No HTML code available to download.');
+    return;
+  }
+  // Ensure it has a proper html structure (if missing, wrap it)
+  let html = code.trim();
+  if(!html.toLowerCase().includes('<html') && !html.toLowerCase().includes('<!doctype')) {
+    html = `<!DOCTYPE html>\n<html>\n<head>\n<meta charset="UTF-8">\n<meta name="viewport" content="width=device-width, initial-scale=1.0">\n<title>Kryx Generated</title>\n</head>\n<body>\n${html}\n</body>\n</html>`;
+  }
+  const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `kryx-website-${Date.now()}.html`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+
+/* ===== ARTIFACTS DOCK ===== */
+function pushArtifacts(codeBlocks){
+  const mount=$('#artifactsMount');
+  codeBlocks.forEach(({lang,code})=>{
+    const isHTML=lang.match(/^html?$/i)&&code.length>80;
+    const card=document.createElement('div');
+    card.className='artifact-card rounded-[16px] p-3 rise-in';
+    card.innerHTML=`<div class="flex items-center justify-between mb-2"><span class="text-[11px] text-zinc-400 mono">${esc(lang)} • ${code.length} chars</span><div class="flex gap-2 text-[11px] text-zinc-500">${isHTML?'<button class="art-prev hover:text-zinc-200">Preview</button>':''}<button class="art-copy hover:text-zinc-200">Copy</button><button class="art-dl hover:text-zinc-200">Download</button></div></div>
+    <pre class="text-[12px] text-zinc-300 whitespace-pre-wrap break-words max-h-40 overflow-auto mono">${esc(code.slice(0,800))}${code.length>800?'…':''}</pre>`;
+    card.querySelector('.art-copy').onclick=()=>navigator.clipboard.writeText(code);
+    card.querySelector('.art-dl').onclick=()=>{
+      const isHTML2 = lang.match(/^html?$/i) && code.length > 80;
+      if(isHTML2){
+        downloadHTML(code);
+      } else {
+        const blob=new Blob([code],{type:'text/plain'});
+        const a=document.createElement('a');
+        a.href=URL.createObjectURL(blob);
+        a.download=`kryx-${lang}-${Date.now()}.${lang==='javascript'?'js':lang}`;
+        a.click();
+      }
+    };
+    if(card.querySelector('.art-prev')) card.querySelector('.art-prev').onclick=()=>openPreview(code);
+    mount.prepend(card);
+  });
+}
+
+/* ===== API STREAMING ===== */
+async function apiStream(provider, messages, onDelta, signal){
+  const p=PROVIDERS[provider];
+  if(!p) throw new Error('Unknown provider: '+provider);
+  const body={
+    model: p.model,
+    messages: [{role:'system',content:state.systemPrompt},...messages.map(m=>({role:m.role,content:m.content}))],
+    temperature: state.temperature,
+    stream: true,
+    max_tokens: 4096
+  };
+  if(p.reasoning) body.reasoning = { enabled: true };
+  const headers={'Content-Type':'application/json','Authorization':'Bearer '+p.key,...p.headers};
+  const res=await fetch(p.base,{method:'POST',headers,body:JSON.stringify(body),signal});
+  if(!res.ok){ const t=await res.text().catch(()=>''); throw new Error(`${provider} API ${res.status}: ${t.slice(0,200)}`); }
+  const reader=res.body.getReader();
+  const dec=new TextDecoder();
+  let full='',buf='';
+  while(true){
+    const {value,done}=await reader.read();
+    if(done) break;
+    buf+=dec.decode(value,{stream:true});
+    const lines=buf.split('\n');
+    buf=lines.pop()||'';
+    for(const line of lines){
+      const t=line.trim();
+      if(!t||!t.startsWith('data: ')) continue;
+      const d=t.slice(6);
+      if(d==='[DONE]') continue;
+      try{
+        const j=JSON.parse(d);
+        const delta=j.choices?.[0]?.delta?.content||'';
+        if(delta){ full+=delta; onDelta(delta,full); }
+      }catch(e){}
+    }
+  }
+  return full;
+}
+
+/* Non-streaming fallback for fusion synthesis */
+async function apiCall(provider, messages){
+  const p=PROVIDERS[provider];
+  const body={
+    model:p.model,
+    messages:[{role:'system',content:state.systemPrompt},...messages],
+    temperature:state.temperature,
+    max_tokens:4096
+  };
+  if(p.reasoning) body.reasoning = { enabled: true };
+  const headers={'Content-Type':'application/json','Authorization':'Bearer '+p.key,...p.headers};
+  const res=await fetch(p.base,{method:'POST',headers,body:JSON.stringify(body)});
+  if(!res.ok){ const t=await res.text().catch(()=>''); throw new Error(`${provider} ${res.status}: ${t.slice(0,200)}`); }
+  const j=await res.json();
+  return j.choices?.[0]?.message?.content||'';
+}
+
+/* Auto-retry helper (for busy / rate limit / transient failures) */
+async function withRetry(fn, labelBase = 'Retrying', maxRetries = 4, baseDelay = 1100) {
+  let lastErr = null;
+  for (let attempt = 0; attempt < maxRetries; attempt++) {
+    try {
+      if (attempt > 0) {
+        showThinking(`${labelBase} (attempt ${attempt + 1}/${maxRetries})`);
+        // exponential backoff
+        await new Promise(r => setTimeout(r, baseDelay * Math.pow(1.6, attempt - 1)));
+      }
+      return await fn();
+    } catch (err) {
+      lastErr = err;
+      if (err.name === 'AbortError') throw err; // user stopped — do not retry
+      if (attempt === maxRetries - 1) break;
+    }
+  }
+  throw lastErr;
+}
+
+/* ===== SEND MESSAGE ===== */
+async function sendMessage(text){
+  if(state.sending) return;
+  const c=cur()||newConvo(text);
+  if(!c.messages.length) c.title=text.slice(0,56);
+  c.model=state.activeModel;
+  c.messages.push({role:'user',content:text});
+  save(); renderChat(); renderThreads();
+  $('#promptInput').value=''; autoGrow($('#promptInput')); updateTok();
+
+  if(state.activeModel==='agent') return runAgent(c, text);
+
+  // single model
+  c.messages.push({role:'assistant',content:'',model:state.activeModel});
+  const aIdx=c.messages.length-1;
+  renderChat();
+  const modelLabel = state.activeModel==='owl' ? 'Owl Alpha' : state.activeModel==='nex' ? 'Nex N2 Pro' : state.activeModel==='nemo' ? 'Nemotron 3' : state.activeModel==='oss' ? 'GPT-OSS' : 'Haiku';
+  showThinking(`${modelLabel} is thinking`);
+  state.sending=true;
+  state.abortCtrl=new AbortController();
+  $('#stopBtn').classList.remove('hidden');
+
+  try{
+    await withRetry(async () => {
+      await apiStream(state.activeModel, c.messages.slice(0,-1), (d,full)=>{
+        c.messages[aIdx].content=full;
+        updateLastProse(full);
+        scrollEnd();
+      }, state.abortCtrl.signal);
+    }, `${modelLabel} is busy — retrying`);
+  }catch(e){
+    if(e.name!=='AbortError') c.messages[aIdx].content='Error: '+e.message;
+  }
+  finish(c);
+}
+
+/* ===== AGENT MODE ===== */
+async function runAgent(c, text){
+  state.sending=true;
+  state.abortCtrl=new AbortController();
+  $('#stopBtn').classList.remove('hidden');
+
+  c.messages.push({role:'assistant',content:'',model:'agent'});
+  const aIdx=c.messages.length-1;
+  renderChat();
+  showThinking('Agent Mode — querying all 5 models in parallel');
+
+  const prior=c.messages.slice(0,-1).map(m=>({role:m.role,content:m.content}));
+  let haikuResult='', owlResult='', nexResult='', nemoResult='', ossResult='';
+  try{
+    const [h,o,n,nm,os]=await Promise.allSettled([
+      withRetry(() => apiCall('haiku', prior), 'Haiku retry'),
+      withRetry(() => apiCall('owl', prior), 'Owl retry'),
+      withRetry(() => apiCall('nex', prior), 'Nex retry'),
+      withRetry(() => apiCall('nemo', prior), 'Nemotron retry'),
+      withRetry(() => apiCall('oss', prior), 'GPT-OSS retry')
+    ]);
+    haikuResult = h.status==='fulfilled' ? h.value : '[Haiku error: '+h.reason?.message+']';
+    owlResult = o.status==='fulfilled' ? o.value : '[Owl error: '+o.reason?.message+']';
+    nexResult = n.status==='fulfilled' ? n.value : '[Nex error: '+n.reason?.message+']';
+    nemoResult = nm.status==='fulfilled' ? nm.value : '[Nemotron error: '+nm.reason?.message+']';
+    ossResult = os.status==='fulfilled' ? os.value : '[GPT-OSS error: '+os.reason?.message+']';
+  }catch(e){
+    c.messages[aIdx].content='Agent error: '+e.message;
+    finish(c); return;
+  }
+
+  showThinking('Agent Mode — fusing all five answers');
+  const synthPrompt = `You are Kryx in Agent Mode. Five AI models have answered the user's question. Your job: produce a SINGLE superior answer by combining the best insights, code, and details from all five. Merge them into one coherent output. Do NOT mention that multiple models were used.
+
+--- HAIKU (fast) ---
+${haikuResult}
+
+--- OWL (deep) ---
+${owlResult}
+
+--- NEX (reasoning) ---
+${nexResult}
+
+--- NEMOTRON (NVIDIA 120B reasoning) ---
+${nemoResult}
+
+--- GPT-OSS (OpenAI 120B reasoning) ---
+${ossResult}
+
+--- INSTRUCTION ---
+Now produce the single best combined answer. If code was generated, output the complete, improved, merged code. Be concise but thorough.`;
+
+  try{
+    await apiStream('haiku', [{role:'user',content:text},{role:'user',content:synthPrompt}], (d,full)=>{
+      c.messages[aIdx].content=full;
+      updateLastProse(full);
+      scrollEnd();
+    }, state.abortCtrl.signal);
+  }catch(e){
+    if(e.name!=='AbortError') c.messages[aIdx].content='Error during synthesis: '+e.message;
+  }
+  finish(c);
+}
+
+function showThinking(label){
+  $('#thinkingLabel').textContent=label;
+  $('#thinkingRow').classList.remove('hidden');
+}
+
+function finish(c){
+  $('#thinkingRow').classList.add('hidden');
+  state.sending=false;
+  state.abortCtrl=null;
+  $('#stopBtn').classList.add('hidden');
+  c.updatedAt=Date.now();
+  save(); renderChat(); renderThreads();
+}
+
+function updateLastProse(full){
+  const last=$('#messages')?.lastElementChild;
+  if(!last) return;
+  const prose=last.querySelector('.msg-prose');
+  if(prose){
+    prose.innerHTML=md(full);
+    prose.querySelectorAll('pre code').forEach(b=>{ try{hljs.highlightElement(b)}catch(e){} });
+  }
+}
+
+/* ===== REGEN ===== */
+async function regenClean(assistantIdx){
+  const c=cur(); if(!c) return;
+  let ui=assistantIdx-1;
+  while(ui>=0&&c.messages[ui].role!=='user') ui--;
+  if(ui<0) return;
+  c.messages=c.messages.slice(0,ui+1);
+  save(); renderChat();
+  c.messages.push({role:'assistant',content:'',model:state.activeModel});
+  const aIdx=c.messages.length-1;
+  renderChat();
+
+  const modelLabel = state.activeModel==='agent' ? 'Agent' : state.activeModel==='owl' ? 'Owl' : state.activeModel==='nex' ? 'Nex' : state.activeModel==='nemo' ? 'Nemotron' : state.activeModel==='oss' ? 'GPT-OSS' : 'Haiku';
+  showThinking('Regenerating');
+  state.sending=true;
+  state.abortCtrl=new AbortController();
+
+  try{
+    if(state.activeModel==='agent'){
+      await withRetry(async () => {
+        await apiStream('haiku', c.messages.slice(0,-1), (d,full)=>{
+          c.messages[aIdx].content=full;
+          updateLastProse(full); scrollEnd();
+        }, state.abortCtrl.signal);
+      }, 'Agent retry');
+    } else {
+      await withRetry(async () => {
+        await apiStream(state.activeModel, c.messages.slice(0,-1), (d,full)=>{
+          c.messages[aIdx].content=full;
+          updateLastProse(full); scrollEnd();
+        }, state.abortCtrl.signal);
+      }, `${modelLabel} retry`);
+    }
+  }catch(e){
+    if(e.name!=='AbortError') c.messages[aIdx].content='Error: '+e.message;
+  }
+  finish(c);
+}
+
+/* ===== MODEL SELECTOR ===== */
+function setModel(m){
+  state.activeModel=m;
+  const info = m==='agent' ? {label:'Agent Mode',dot:'bg-gradient-to-br from-emerald-400 to-purple-400',chip:'Agent'} :
+               m==='owl' ? {label:'Owl Alpha',dot:'bg-purple-400',chip:'Owl Alpha'} :
+               m==='nex' ? {label:'Nex N2 Pro',dot:'bg-rose-400',chip:'Nex N2'} :
+               m==='nemo' ? {label:'Nemotron 3 Super',dot:'bg-lime-400',chip:'Nemotron 3'} :
+               m==='oss' ? {label:'GPT-OSS 120B',dot:'bg-sky-400',chip:'GPT-OSS'} :
+               {label:'Claude Haiku 4.5',dot:'bg-emerald-400',chip:'Haiku 4.5'};
+  $('#modelLabel').textContent=info.label;
+  $('#modelDot').className='w-1.5 h-1.5 rounded-full '+info.dot;
+  $('#activeModelChip').textContent=info.chip;
+  if(m==='agent') $('#modelBtn').classList.add('agent-glow'); else $('#modelBtn').classList.remove('agent-glow');
+  save();
+}
+$('#modelBtn').onclick=()=>$('#modelMenu').classList.toggle('hidden');
+document.addEventListener('click',e=>{ if(!e.target.closest('#modelBtn')&&!e.target.closest('#modelMenu'))$('#modelMenu').classList.add('hidden'); });
+$$('.model-option').forEach(b=>b.onclick=()=>{ setModel(b.dataset.model); $('#modelMenu').classList.add('hidden'); });
+
+/* ===== COMPOSER ===== */
+function autoGrow(el){ el.style.height='auto'; el.style.height=Math.min(el.scrollHeight,180)+'px'; }
+function updateTok(){ const t=$('#promptInput').value.trim(); $('#tokenCount').textContent=Math.ceil((t.length||0)/4)+' tok'; }
+$('#promptInput').addEventListener('input',function(){ autoGrow(this); updateTok(); });
+$('#promptInput').addEventListener('keydown',e=>{ if(e.key==='Enter'&&!e.shiftKey){ e.preventDefault(); trySend(); } });
+$('#sendBtn').onclick=trySend;
+function trySend(){ const v=$('#promptInput').value.trim(); if(!v||state.sending) return; sendMessage(v); }
+$('#stopBtn').onclick=()=>{ state.abortCtrl?.abort(); state.sending=false; $('#stopBtn').classList.add('hidden'); };
+$$('.starter-chip').forEach(b=>b.onclick=()=>{ $('#promptInput').value=b.textContent.trim(); autoGrow($('#promptInput')); updateTok(); $('#promptInput').focus(); });
+
+/* ===== NAV ===== */
+$('#newChatBtn').onclick=$('#newChatBtnMobile').onclick=()=>{ newConvo(''); renderChat(); renderThreads(); closeMobileDrawer(); };
+$('#chatSearch').addEventListener('input',e=>renderThreads(e.target.value));
+$('#clearAllBtn').onclick=()=>{ if(!confirm('Delete all threads?')) return; state.conversations=[]; state.currentId=null; save(); newConvo(''); renderChat(); renderThreads(); };
+
+/* ===== SIDEBAR MOBILE ===== */
+$('#mobileSidebarBtn').onclick=()=>$('#mobileDrawer').classList.remove('hidden');
+function closeMobileDrawer(){ $('#mobileDrawer').classList.add('hidden'); }
+$('#closeMobileDrawer').onclick=$('#mobileDrawerBackdrop').onclick=closeMobileDrawer;
+
+/* ===== ARTIFACT DOCK ===== */
+$('#artifactToggle').onclick=()=>{ const d=$('#artifactDock'); d.classList.toggle('hidden'); d.classList.toggle('flex'); };
+$('#closeArtifact').onclick=()=>{ $('#artifactDock').classList.add('hidden'); $('#artifactDock').classList.remove('flex'); };
+
+/* ===== SETTINGS ===== */
+function openSettings(){
+  $('#s_haikuBase').value=PROVIDERS.haiku.base;
+  $('#s_haikuKey').value=PROVIDERS.haiku.key;
+  $('#s_haikuModel').value=PROVIDERS.haiku.model;
+  $('#s_owlBase').value=PROVIDERS.owl.base;
+  $('#s_owlKey').value=PROVIDERS.owl.key;
+  $('#s_owlModel').value=PROVIDERS.owl.model;
+  $('#s_nexBase').value=PROVIDERS.nex.base;
+  $('#s_nexKey').value=PROVIDERS.nex.key;
+  $('#s_nexModel').value=PROVIDERS.nex.model;
+  $('#s_nemoBase').value=PROVIDERS.nemo.base;
+  $('#s_nemoKey').value=PROVIDERS.nemo.key;
+  $('#s_nemoModel').value=PROVIDERS.nemo.model;
+  $('#s_ossBase').value=PROVIDERS.oss.base;
+  $('#s_ossKey').value=PROVIDERS.oss.key;
+  $('#s_ossModel').value=PROVIDERS.oss.model;
+  $('#s_system').value=state.systemPrompt;
+  $('#s_temp').value=state.temperature;
+  $('#settingsModal').classList.remove('hidden');
+}
+$('#openSettingsBtn').onclick=openSettings;
+$$('[data-close-settings]').forEach(b=>b.onclick=()=>$('#settingsModal').classList.add('hidden'));
+$('#saveSettingsBtn').onclick=()=>{
+  PROVIDERS.haiku.base=$('#s_haikuBase').value.trim();
+  PROVIDERS.haiku.key=$('#s_haikuKey').value.trim();
+  PROVIDERS.haiku.model=$('#s_haikuModel').value.trim();
+  PROVIDERS.owl.base=$('#s_owlBase').value.trim();
+  PROVIDERS.owl.key=$('#s_owlKey').value.trim();
+  PROVIDERS.owl.model=$('#s_owlModel').value.trim();
+  PROVIDERS.nex.base=$('#s_nexBase').value.trim();
+  PROVIDERS.nex.key=$('#s_nexKey').value.trim();
+  PROVIDERS.nex.model=$('#s_nexModel').value.trim();
+  PROVIDERS.nemo.base=$('#s_nemoBase').value.trim();
+  PROVIDERS.nemo.key=$('#s_nemoKey').value.trim();
+  PROVIDERS.nemo.model=$('#s_nemoModel').value.trim();
+  PROVIDERS.oss.base=$('#s_ossBase').value.trim();
+  PROVIDERS.oss.key=$('#s_ossKey').value.trim();
+  PROVIDERS.oss.model=$('#s_ossModel').value.trim();
+  state.systemPrompt=$('#s_system').value;
+  state.temperature=parseFloat($('#s_temp').value)||0.7;
+  $('#tempInput').value=state.temperature;
+  save();
+  $('#settingsModal').classList.add('hidden');
+};
+$('#tempInput').addEventListener('change',e=>{ state.temperature=parseFloat(e.target.value)||0.7; save(); });
+
+/* ===== VOICE ===== */
+let recog=null;
+$('#voiceBtn').onclick=()=>{
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR){alert('Not supported');return;}
+  if(recog){recog.stop();recog=null;return;}
+  recog=new SR(); recog.lang='en-US'; recog.interimResults=true;
+  $('#voiceBtn').classList.add('text-amber-400');
+  recog.onresult=e=>{ let t=''; for(let i=0;i<e.results.length;i++) t+=e.results[i][0].transcript; $('#promptInput').value=t; autoGrow($('#promptInput')); updateTok(); };
+  recog.onend=()=>{ $('#voiceBtn').classList.remove('text-amber-400'); recog=null; };
+  recog.start();
+};
+
+/* ===== SHARE ===== */
+$('#shareBtn').onclick=async()=>{
+  const c=cur(); if(!c) return;
+  const text=c.messages.map(m=>(m.role==='user'?'You: ':'Kryx: ')+m.content).join('\n\n');
+  try{ await navigator.clipboard.writeText(text); alert('Copied to clipboard.'); }catch{}
+};
+
+/* ===== FILE ATTACH ===== */
+$('#attachBtn').onclick=()=>$('#fileInput').click();
+
+/* ===== KEYBOARD ===== */
+window.addEventListener('keydown',e=>{ if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k'){ e.preventDefault(); newConvo(''); renderChat(); renderThreads(); } });
+
+/* ===== INIT ===== */
+setModel(state.activeModel);
+renderThreads();
+renderChat();
+updateTok();
+</script>
+</body>
+</html>
